@@ -1,0 +1,77 @@
+/* fotogalerii pisipildid ja suurendatud foto dialoogiaken */
+
+/* päise pilt ei tohi kitsal ekraanil lehte laiemaks venitada, muidu jääb dialoog ekraanist välja */
+body > img {
+	max-width: 100%;
+}
+
+.pagelinks span {
+	color: #777;
+}
+
+.gallery {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* pisipilt on nupp, nupu enda välimus eemaldatakse */
+.thumb {
+	padding: 0;
+	border: 3px solid transparent;
+	border-radius: 5px;
+	background: none;
+	cursor: pointer;
+	line-height: 0;
+}
+
+.thumb img {
+	display: block;
+	border-radius: 3px;
+}
+
+.thumb:hover, .thumb:focus-visible {
+	border-color: #333;
+	outline: none;
+}
+
+.photodialog {
+	max-width: 95vw;
+	max-height: 95vh;
+	padding: 1em;
+	border: none;
+	border-radius: 5px;
+	background-color: #222;
+	color: #fff;
+	font-family: arial, sans-serif;
+}
+
+/* tume taust dialoogi taga */
+.photodialog::backdrop {
+	background-color: rgba(0, 0, 0, 0.85);
+}
+
+.photodialog figure {
+	margin: 0;
+	text-align: center;
+}
+
+/* foto mahub alati ekraanile */
+.photodialog img {
+	display: block;
+	max-width: calc(95vw - 2em);
+	max-height: calc(95vh - 6em);
+	margin: 0 auto;
+}
+
+.photodialog figcaption {
+	margin-top: 0.5em;
+	font-size: 1.25em;
+}
+
+.photoclose {
+	display: block;
+	margin: 0 0 0.5em auto;
+	padding: 0.3em 0.8em;
+	cursor: pointer;
+}

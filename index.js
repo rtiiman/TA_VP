@@ -13,6 +13,15 @@ const MySQLStore = require('express-mysql-session')(session);
 const dateET = require('./src/dateAndTimeFormattedET.js');
 const folkWisdom = require('./src/folkWisdomET.js');
 const checkLogin = require('./src/checkLogin.js');
+const galleryHelpers = require('./src/galleryHelpers.js');
+
+//andmebaasiühenduse seaded tulevad .env failist
+const dbConfig = {
+	host: process.env.DB_HOST,
+	user: process.env.DB_USER,
+	password: process.env.DB_PASS,
+	database: process.env.DB_NAME
+};
 
 //käivitan express.js funktsiooni ja annan nimeks "app"
 const app = express();
@@ -21,7 +30,8 @@ const app = express();
 app.set('view engine', 'ejs');
 
 //määran ühe päris kataloogi kättesaadavaks
-app.use(express.static('public'));
+//redirect: false - kaustade aadressidele (nt /gallery) ei lisata lõppu kaldkriipsu, nii jõuab /gallery galerii marsruudini
+app.use(express.static('public', {redirect: false}));
 
 //määran, et POST päringus saadetud andmed on kättesaadavad req.body kaudu
 app.use(bodyparser.urlencoded({ extended: false }));
@@ -54,12 +64,32 @@ app.use(session({
 }));
 
 //marsruudid
-app.get('/', (req, res)=>{
+app.get('/', async (req, res)=>{
 	//res.send('Express.js läks käima ja serveerib meile veebi');
 	const dayNow = dateET.weekDay();
 	const dateNow = dateET.fullDate();
 	const timeNow = dateET.fullTime();
-	res.render('index', {dayNow: dayNow, dateNow: dateNow, timeNow: timeNow});
+	//uusim avalik foto; kui fotot pole või andmebaas ei vasta, avaneb leht ilma fotota
+	let latestPhoto = null;
+	let conn;
+	try {
+		conn = await mysql.createConnection(dbConfig);
+		//avalik (2) ja kustutamata foto, uusim id järgi
+		const sqlReq = 'SELECT filename, alttext FROM galleryphoto WHERE privacy = ? AND deleteid IS NULL ORDER BY id DESC LIMIT 1';
+		const [sqlRes] = await conn.execute(sqlReq, [2]);
+		if(sqlRes.length > 0){
+			latestPhoto = {filename: sqlRes[0].filename, alt: galleryHelpers.altOf(sqlRes[0].alttext)};
+		}
+	}
+	catch (err){
+		console.log('Viga avalehe foto lugemisel: ' + err);
+	}
+	finally {
+		if(conn){
+			await conn.end();
+		}
+	}
+	res.render('index', {dayNow: dayNow, dateNow: dateNow, timeNow: timeNow, latestPhoto: latestPhoto});
 });
 
 app.get('/vanasona', async (req, res)=>{
@@ -116,5 +146,9 @@ app.use('/galleryUpload', galleryUploadRouter);
 //oma fotode marsruudid
 const galleryOwnRouter = require('./routes/galleryOwnRoutes');
 app.use('/galleryOwn', galleryOwnRouter);
+
+//fotogalerii marsruudid (fotofailid /gallery/normal/ ja /gallery/thumbnails/ all serveerib express.static enne seda)
+const galleryRouter = require('./routes/galleryRoutes');
+app.use('/gallery', galleryRouter);
 
 app.listen(5129);

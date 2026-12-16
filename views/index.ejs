@@ -15,5 +15,9 @@
 		<li><a href="/signup">Kasutajakonto loomine</a></li>
 		<li><a href="/signin">Logi sisse</a></li>
 	<p>Täna on <%=dateNow%>, ehk <%=dayNow%>, kell on <%=timeNow%></p>
+	<% if(latestPhoto){ %>
+		<h2>Uusim avalik foto</h2>
+		<img src="/gallery/normal/<%= latestPhoto.filename %>" alt="<%= latestPhoto.alt %>">
+	<% } %>
 </body>
 </html>

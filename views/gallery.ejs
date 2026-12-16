@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Rasmus Tiiman - veebiprogrammeerimine</title>
+	<link rel="stylesheet" href="/style/gallery.css">
+	<script src="/script/gallery.js" defer></script>
+</head>
+<body>
+	<img src="/media/veebiprogrammeerimine_2026_TA.png" alt="">
+	<h1>Fotogalerii</h1>
+	<p>Siin lehel on kõik sisseloginud kasutajatele nähtavad ja avalikud fotod, uusimad eespool. Foto suurendamiseks klõpsa sellel.</p>
+	<hr>
+	<ul>
+		<li><a href="/home">Kasutaja avalehele</a></li>
+		<li><a href="/galleryUpload">Galeriisse üles laadimine</a></li>
+	</ul>
+	<hr>
+	<!-- galerii lehtede navigatsioon: esimesel lehel pole eelmise ja viimasel lehel järgmise lehe linki -->
+	<p class="pagelinks">
+		<% if(page > 1){ %>
+			<a href="/gallery/<%= page - 1 %>">Eelmine leht</a>
+		<% } else { %>
+			<span>Eelmine leht</span>
+		<% } %>
+		|
+		<% if(!notice){ %>
+			Leht <%= page %> / <%= pageCount %>
+			|
+		<% } %>
+		<% if(page < pageCount){ %>
+			<a href="/gallery/<%= page + 1 %>">Järgmine leht</a>
+		<% } else { %>
+			<span>Järgmine leht</span>
+		<% } %>
+	</p>
+	<% if(notice){ %>
+		<p><%= notice %></p>
+	<% } else if(photoList.length === 0){ %>
+		<p>Galeriis pole veel ühtegi fotot.</p>
+	<% } %>
+	<!-- pisipilt on nupp, et seda saaks avada ka klaviatuuriga; data-normal on tavasuuruses foto aadress -->
+	<div id="gallery" class="gallery">
+		<% for(const photo of photoList){ %>
+			<button type="button" class="thumb" data-normal="/gallery/normal/<%= photo.filename %>"><img src="/gallery/thumbnails/<%= photo.filename %>" alt="<%= photo.alt %>"></button>
+		<% } %>
+	</div>
+	<!-- suurendatud foto dialoogiaken, pildi ja allkirja paneb sinna gallery.js -->
+	<dialog id="photoDialog" class="photodialog" aria-labelledby="photoDialogCaption">
+		<button type="button" id="photoDialogClose" class="photoclose">Sulge</button>
+		<figure>
+			<img id="photoDialogImage" alt="">
+			<figcaption id="photoDialogCaption"></figcaption>
+		</figure>
+	</dialog>
+</body>
+</html>
