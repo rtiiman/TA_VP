@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+	<meta charset="utf-8">
+	<title>Rasmus Tiiman - veebiprogrammeerimine</title>
+</head>
+<body>
+	<img src="/media/veebiprogrammeerimine_2026_TA.png" alt="">
+	<h1>Minu fotod</h1>
+	<p>Siin lehel on kõik minu üles laaditud fotod. Foto muutmiseks või kustutamiseks klõpsa sellel.</p>
+	<hr>
+	<ul>
+		<li><a href="/home">Kasutaja avalehele</a></li>
+		<li><a href="/galleryUpload">Galeriisse üles laadimine</a></li>
+	</ul>
+	<hr>
+	<% if(notice){ %>
+		<p><%= notice %></p>
+	<% } else if(photoList.length === 0){ %>
+		<p>Sul pole veel ühtegi fotot.</p>
+	<% } %>
+	<% for(const photo of photoList){ %>
+		<a href="/galleryOwn/edit/<%= photo.id %>"><img src="/gallery/thumbnails/<%= photo.filename %>" alt="<%= photo.alt %>"></a>
+	<% } %>
+</body>
+</html>

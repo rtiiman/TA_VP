@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+	<meta charset="utf-8">
+	<title>Rasmus Tiiman - veebiprogrammeerimine</title>
+</head>
+<body>
+	<img src="/media/veebiprogrammeerimine_2026_TA.png" alt="">
+	<h1>Foto muutmine</h1>
+	<p>Siin lehel saab muuta foto alt teksti ja privaatsust või foto kustutada.</p>
+	<hr>
+	<ul>
+		<li><a href="/galleryOwn">Minu fotod</a></li>
+		<li><a href="/home">Kasutaja avalehele</a></li>
+	</ul>
+	<hr>
+	<img src="/gallery/normal/<%= photo.filename %>" alt="<%= photo.alt %>">
+	<form method="POST">
+		<label for="altInput">Alt tekst (kuni 100 märki)</label>
+		<input id="altInput" name="altInput" type="text" maxlength="100" value="<%= altInput %>">
+		<br>
+		<label for="privacyInput1">Privaatne (ainult ise nähtav)</label>
+		<input id="privacyInput1" name="privacyInput" type="radio" value="0"<% if(privacyInput === '0'){ %> checked<% } %>>
+		<br>
+		<label for="privacyInput2">Sisseloginud kasutajatele nähtav</label>
+		<input id="privacyInput2" name="privacyInput" type="radio" value="1"<% if(privacyInput === '1'){ %> checked<% } %>>
+		<br>
+		<label for="privacyInput3">Avalik (kõigile nähtav)</label>
+		<input id="privacyInput3" name="privacyInput" type="radio" value="2"<% if(privacyInput === '2'){ %> checked<% } %>>
+		<br>
+		<input id="saveSubmit" name="saveSubmit" type="submit" value="Salvesta muudatused">
+		<input id="deleteSubmit" name="deleteSubmit" type="submit" value="Kustuta foto">
+	</form>
+	<p><%= notice %></p>
+</body>
+</html>

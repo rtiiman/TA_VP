@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+	<meta charset="utf-8">
+	<title>Rasmus Tiiman - veebiprogrammeerimine</title>
+</head>
+<body>
+	<img src="/media/veebiprogrammeerimine_2026_TA.png" alt="">
+	<h1>Kasutajakonto loomine</h1>
+	<p>Siin lehel saab luua endale kasutajakonto.</p>
+	<hr>
+	<ul>
+		<li><a href="/">Avalehele</a></li>
+		<li><a href="/signin">Logi sisse</a></li>
+	</ul>
+	<hr>
+	<form method="POST">
+		<label for="firstNameInput">Eesnimi</label>
+		<input id="firstNameInput" name="firstNameInput" type="text" placeholder="Eesnimi ..." maxlength="140" value="<%= firstNameInput %>" required>
+		<br>
+		<label for="lastNameInput">Perekonnanimi</label>
+		<input id="lastNameInput" name="lastNameInput" type="text" placeholder="Perekonnanimi ..." maxlength="100" value="<%= lastNameInput %>" required>
+		<br>
+		<label for="birthDateInput">Sünnikuupäev</label>
+		<input id="birthDateInput" name="birthDateInput" type="date" value="<%= birthDateInput %>" required>
+		<br>
+		<input id="genderInput1" name="genderInput" type="radio" value="1"<% if(genderInput === '1'){ %> checked<% } %> required>
+		<label for="genderInput1">Mees</label>
+		<br>
+		<input id="genderInput2" name="genderInput" type="radio" value="2"<% if(genderInput === '2'){ %> checked<% } %>>
+		<label for="genderInput2">Naine</label>
+		<br>
+		<label for="emailInput">E-posti aadress (kasutajatunnus)</label>
+		<input id="emailInput" name="emailInput" type="email" placeholder="E-post ..." maxlength="250" value="<%= emailInput %>" required>
+		<br>
+		<label for="passwordInput">Salasõna (vähemalt 8 märki, väike täht, suur täht ja number)</label>
+		<input id="passwordInput" name="passwordInput" type="password" minlength="8" required>
+		<br>
+		<label for="confirmPasswordInput">Salasõna uuesti</label>
+		<input id="confirmPasswordInput" name="confirmPasswordInput" type="password" minlength="8" required>
+		<br>
+		<input id="userSubmit" name="userSubmit" type="submit" value="Loo kasutajakonto">
+	</form>
+	<p><%= notice %></p>
+</body>
+</html>

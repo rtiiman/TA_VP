@@ -6,9 +6,13 @@ const bodyparser = require('body-parser');
 const mysql = require('mysql2/promise');
 //moodul .env faili lugemiseks, keskkonnamuutujate parsimiseks
 require('dotenv').config();
+//moodulid sessioonide jaoks, sessioonide andmeid hoitakse andmebaasis
+const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 
 const dateET = require('./src/dateAndTimeFormattedET.js');
 const folkWisdom = require('./src/folkWisdomET.js');
+const checkLogin = require('./src/checkLogin.js');
 
 //käivitan express.js funktsiooni ja annan nimeks "app"
 const app = express();
@@ -21,6 +25,33 @@ app.use(express.static('public'));
 
 //määran, et POST päringus saadetud andmed on kättesaadavad req.body kaudu
 app.use(bodyparser.urlencoded({ extended: false }));
+
+//sessioonide hoidla andmebaasis, tabeli sessions loob moodul ise
+//kui .env failis on SES_CREATE_TABLE=false, siis moodul tabelit ei loo (tabel tehakse käsitsi failist SQL_template/sessions.txt)
+const sessionStore = new MySQLStore({
+	host: process.env.DB_HOST,
+	user: process.env.DB_USER,
+	password: process.env.DB_PASS,
+	database: process.env.DB_NAME,
+	createDatabaseTable: process.env.SES_CREATE_TABLE !== 'false'
+});
+//moodul kustutab aegunud sessioone iga 15 minuti järel, aga ei püüa selle vigu kinni
+//kui andmebaas pole sel hetkel kättesaadav, jääks viga käsitlemata ja Node.js lõpetaks kogu serveri töö, seega püüan vea siin kinni
+const clearExpiredSessions = sessionStore.clearExpiredSessions.bind(sessionStore);
+sessionStore.clearExpiredSessions = () => clearExpiredSessions().catch((err) => {
+	console.log('Aegunud sessioonide kustutamine ebaõnnestus: ' + err);
+});
+//võtan kasutusele sessioonid, küpsise nimi on vaikimisi connect.sid
+app.use(session({
+	secret: process.env.SES_SECRET,
+	store: sessionStore,
+	saveUninitialized: false,
+	resave: false,
+	cookie: {
+		maxAge: 1000 * 60 * 60, //sessiooniküpsise aegumisaeg: üks tund
+		sameSite: 'lax' //teiselt saidilt tulevate POST päringutega küpsist kaasa ei saadeta
+	}
+}));
 
 //marsruudid
 app.get('/', (req, res)=>{
@@ -41,6 +72,35 @@ app.get('/vanasona', async (req, res)=>{
 	}
 });
 
+//eelmisest projektist toodud leht
+app.get('/temp', (req, res)=>{
+	res.render('temp');
+});
+
+//sisseloginud kasutaja avaleht
+app.get('/home', checkLogin.isLogin, (req, res)=>{
+	res.render('home');
+});
+
+//väljalogimine: sessioon lõpetatakse, küpsis kustutatakse ja suunatakse avalehele
+app.get('/logout', (req, res)=>{
+	req.session.destroy((err)=>{
+		if(err){
+			console.log('Viga sessiooni lõpetamisel: ' + err);
+		}
+		res.clearCookie('connect.sid');
+		res.redirect('/');
+	});
+});
+
+//kasutajakonto loomise marsruudid
+const signupRouter = require('./routes/signupRoutes');
+app.use('/signup', signupRouter);
+
+//sisselogimise marsruudid
+const signinRouter = require('./routes/signinRoutes');
+app.use('/signin', signinRouter);
+
 //Eesti filmi marsruudid
 const eestifilmRouter = require('./routes/eestifilmRoutes');
 app.use('/eestifilm', eestifilmRouter);
@@ -52,5 +112,9 @@ app.use('/visits', visitsRouter);
 //galerii üleslaadimise marsruudid
 const galleryUploadRouter = require('./routes/galleryUploadRoutes');
 app.use('/galleryUpload', galleryUploadRouter);
+
+//oma fotode marsruudid
+const galleryOwnRouter = require('./routes/galleryOwnRoutes');
+app.use('/galleryOwn', galleryOwnRouter);
 
 app.listen(5129);
